@@ -1,0 +1,69 @@
+import SwiftUI
+
+struct PerfilView: View {
+    @EnvironmentObject var usuarioVM: UsuariosViewModel
+    @Environment(\.dismiss) var dismiss
+    @State private var showLogoutAlert = false
+    
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                if let usuario = usuarioVM.UsuarioActual {
+                    // Profile Header
+                    VStack(spacing: 10) {
+                        Image(systemName: "person.circle.fill")
+                            .font(.system(size: 80))
+                            .foregroundStyle(.color)
+                        
+                        Text(usuario.nombre.isEmpty ? "Usuario" : usuario.nombre)
+                            .font(.title2)
+                            .bold()
+                        
+                        Text(usuario.correo)
+                            .font(.subheadline)
+                            .foregroundStyle(.gray)
+                    }
+                    .padding(.vertical, 30)
+                    
+                    Divider()
+                        .padding(.horizontal)
+                    
+                    Spacer()
+                    
+                    // Logout Button
+                    Button(role: .destructive) {
+                        showLogoutAlert = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "rectangle.portrait.and.arrow.right")
+                            Text("Cerrar Sesión")
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.red.opacity(0.1))
+                        .foregroundStyle(.red)
+                        .cornerRadius(15)
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom, 30)
+                }
+            }
+            .navigationTitle("Perfil")
+            .navigationBarTitleDisplayMode(.inline)
+            .alert("Cerrar Sesión", isPresented: $showLogoutAlert) {
+                Button("Cancelar", role: .cancel) { }
+                Button("Cerrar Sesión", role: .destructive) {
+                    usuarioVM.logout()
+                    dismiss()
+                }
+            } message: {
+                Text("¿Estás seguro que deseas cerrar sesión?")
+            }
+        }
+    }
+}
+
+#Preview {
+    PerfilView()
+        .environmentObject(UsuariosViewModel())
+}
